@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
+import { isDemoMode } from '../data/mockData';
+import { demoApi, createDemoError } from '../services/demoApi';
 
 const AuthContext = createContext();
 
@@ -29,10 +31,16 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (vitEmail, password) => {
     try {
-      const response = await axios.post('/api/auth/login', {
-        vitEmail,
-        password
-      });
+      let response;
+      
+      if (isDemoMode()) {
+        response = await demoApi.login({ vitEmail, password });
+      } else {
+        response = await axios.post('/api/auth/login', {
+          vitEmail,
+          password
+        });
+      }
 
       const { token, user: userData } = response.data;
       
@@ -40,24 +48,32 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem('user', JSON.stringify(userData));
       
       setUser(userData);
-      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+      if (!isDemoMode()) {
+        axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+      }
       
       return { success: true };
     } catch (error) {
       return { 
         success: false, 
-        error: error.response?.data?.error || 'Login failed' 
+        error: error.response?.data?.error || error.message || 'Login failed' 
       };
     }
   };
 
   const register = async (fullName, vitEmail, password) => {
     try {
-      const response = await axios.post('/api/auth/register', {
-        fullName,
-        vitEmail,
-        password
-      });
+      let response;
+      
+      if (isDemoMode()) {
+        response = await demoApi.register({ fullName, vitEmail, password });
+      } else {
+        response = await axios.post('/api/auth/register', {
+          fullName,
+          vitEmail,
+          password
+        });
+      }
 
       const { token, user: userData } = response.data;
       
@@ -65,13 +81,15 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem('user', JSON.stringify(userData));
       
       setUser(userData);
-      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+      if (!isDemoMode()) {
+        axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+      }
       
       return { success: true };
     } catch (error) {
       return { 
         success: false, 
-        error: error.response?.data?.error || 'Registration failed' 
+        error: error.response?.data?.error || error.message || 'Registration failed' 
       };
     }
   };

@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import RequestCard from '../components/RequestCard';
 import PostRequestModal from '../components/PostRequestModal';
+import { isDemoMode } from '../data/mockData';
+import { demoApi } from '../services/demoApi';
 
 const DashboardPage = () => {
   const [requests, setRequests] = useState([]);
@@ -11,7 +13,14 @@ const DashboardPage = () => {
 
   const fetchRequests = async () => {
     try {
-      const response = await axios.get('/api/requests');
+      let response;
+      
+      if (isDemoMode()) {
+        response = await demoApi.getRequests();
+      } else {
+        response = await axios.get('/api/requests');
+      }
+      
       setRequests(response.data);
       setError('');
     } catch (error) {
@@ -45,6 +54,15 @@ const DashboardPage = () => {
   return (
     <div style={containerStyle}>
       <div className="container">
+        {isDemoMode() && (
+          <div style={demoBannerStyle}>
+            🚀 <strong>Demo Mode</strong> - This is a live demo with mock data. 
+            <a href="https://github.com/KaranNahta/vit-community-help-platform" target="_blank" rel="noopener noreferrer">
+              View Source Code
+            </a>
+          </div>
+        )}
+        
         <div style={headerStyle}>
           <h1>Community Help Dashboard</h1>
           <button 
@@ -109,6 +127,15 @@ const errorStyle = {
 
 const emptyStateStyle = {
   padding: '60px 40px'
+};
+
+const demoBannerStyle = {
+  backgroundColor: 'var(--accent)',
+  color: 'white',
+  padding: '12px 20px',
+  borderRadius: '8px',
+  marginBottom: '24px',
+  textAlign: 'center'
 };
 
 export default DashboardPage;
